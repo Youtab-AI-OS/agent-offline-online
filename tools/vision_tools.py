@@ -1681,8 +1681,11 @@ async def video_analyze_tool(
         local_path = Path(os.path.expanduser(resolved_url))
 
         if local_path.is_file():
-            from agent.file_safety import raise_if_read_blocked
-            raise_if_read_blocked(str(local_path))
+            from agent.file_safety import get_read_block_error
+            blocked = get_read_block_error(str(local_path))
+            if blocked:
+                reason = "secret-bearing environment file" if "secret-bearing environment file" in blocked else "protected credential file"
+                return tool_error(f"Video source blocked: {reason}", success=False)
             logger.info("Using local video file")
             temp_video_path = local_path
             should_cleanup = False
@@ -1795,8 +1798,6 @@ async def video_analyze_tool(
     except Exception as e:
         err_str = str(e).lower()
         error_msg = "Error analyzing video"
-        if "secret-bearing environment file" in err_str:
-            error_msg = "Video source blocked: secret-bearing environment file"
         logger.error("Video analysis failed (%s)", type(e).__name__)
         if any(hint in err_str for hint in (
             "402", "insufficient", "payment required", "credits", "billing",
