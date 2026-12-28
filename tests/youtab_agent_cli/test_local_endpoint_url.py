@@ -37,7 +37,7 @@ def test_server_403_without_a_key_is_access_policy_not_invalid_key(monkeypatch):
     from youtab_agent_cli import web_server as ws
     real_client = httpx.Client
     transport = httpx.MockTransport(lambda request: httpx.Response(403, json={"detail": "private upstream detail"}))
-    monkeypatch.setattr(httpx, "Client", lambda **kwargs: real_client(transport=transport, trust_env=False))
+    monkeypatch.setattr(httpx, "Client", lambda **kwargs: real_client(base_url=kwargs["base_url"], transport=transport, trust_env=False))
     result = ws._probe_custom_endpoint("http://127.0.0.1:16731/v1")
     assert result["ok"] is False
     assert result["reachable"] is True

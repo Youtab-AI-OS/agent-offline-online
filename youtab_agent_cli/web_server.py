@@ -8373,14 +8373,21 @@ def _probe_custom_endpoint(base_url: str, api_key: str = "") -> Dict[str, Any]:
             "http://": ssrf_safe_http_transport(allow_private_ips=explicit_local),
             "https://": ssrf_safe_http_transport(allow_private_ips=explicit_local),
         }
-        with httpx.Client(timeout=httpx.Timeout(8.0), proxy=proxy, transport=ssrf_safe_http_transport(allow_private_ips=explicit_local), mounts=mounts, follow_redirects=False) as client:
-            response = client.get(base_url + "/models", headers=headers)
+        with httpx.Client(
+            base_url=base_url,
+            timeout=httpx.Timeout(8.0),
+            proxy=proxy,
+            transport=ssrf_safe_http_transport(allow_private_ips=explicit_local),
+            mounts=mounts,
+            follow_redirects=False,
+        ) as client:
+            response = client.get("models", headers=headers)
             # Ollama, llama.cpp and LM Studio commonly display a bare server
             # address. Try the standard OpenAI path only for a missing root
             # route, and persist that same working URL for later completions.
             if response.status_code == 404 and not parsed.path.strip("/"):
                 base_url += "/v1"
-                response = client.get(base_url + "/models", headers=headers)
+                response = client.get("v1/models", headers=headers)
     except SSRFConnectionBlocked:
         return {"ok": False, "reachable": False, "message": "This endpoint address is blocked.", "models": []}
     except ValueError:
