@@ -11,10 +11,10 @@ import { fileURLToPath } from 'node:url'
 // Build-machine prerequisite for the Windows app-target EXE. This is never
 // downloaded or requested from a customer during Youtab Setup.
 if (process.platform === 'win32') {
-  const source = 'https://go.microsoft.com/fwlink/?linkid=2124701'
-  const sha256 = 'f9d45cf7bef9576d6df50c7a7525e0bc8c26b6c3bc2c667b494aafb062a35b6f'
-  const size = 214999248
-  const thumbprint = '4028CAD637509D4744B17EC5B42AED8D7A31E6AF'
+  const source = 'https://msedge.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/dce095bb-66f3-4fd6-b0f0-fe4592ee7bc4/MicrosoftEdgeWebView2RuntimeInstallerX64.exe'
+  const sha256 = '3676000d661ef2532b384d985c4e508862f3f7c0426a9e7c66895c28d9f0c8ac'
+  const size = 295200992
+  const thumbprint = '1C74821BF8D0EC04326C05EAED18ADB3841B44F9'
   const deadline = AbortSignal.timeout(15 * 60 * 1000)
   const target = fileURLToPath(new URL('../src-tauri/assets/MicrosoftEdgeWebView2RuntimeInstallerX64.exe', import.meta.url))
 

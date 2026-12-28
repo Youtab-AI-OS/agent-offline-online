@@ -2628,25 +2628,8 @@ def init_agent(
     )
 
     if not agent.quiet_mode:
-        _limit = f"📊 Context limit: {_ctx:,} tokens" if type(_ctx) is int else "📊 Context limit unavailable"
-        if compression_enabled:
-            # Report the active engine's own threshold — for a plugin engine
-            # the host compression_threshold is not in effect, and mixing the
-            # two printed a percent that contradicted the token count. (#44439)
-            _active_threshold_pct = getattr(
-                agent.context_compressor, "threshold_percent", compression_threshold
-            )
-            _cap_note = ""
-            _cap = getattr(agent.context_compressor, "threshold_tokens_cap", None)
-            if type(_cap) is int and _cap > 0:
-                _cap_note = f" (capped at {_cap:,} tokens)"
-            _threshold = agent.context_compressor.threshold_tokens
-            if type(_threshold) is int and type(_active_threshold_pct) in (float, int):
-                print(f"{_limit} (compress at {int(_active_threshold_pct*100)}% = {_threshold:,}{_cap_note})")
-            else:
-                print(f"{_limit} (auto-compression enabled)")
-        else:
-            print(f"{_limit} (auto-compression disabled)")
+        # Keep provider and plugin configuration out of captured console logs.
+        print("Auto-compression enabled" if compression_enabled else "Auto-compression disabled")
         # Notice with the exact opt-back-out command. Printed inline at startup
         # for CLI users; gateway users get the same text replayed via
         # _compression_warning on turn 1 (set below).
