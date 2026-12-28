@@ -228,8 +228,7 @@ class TestEntryPointsImportBootstrap:
         """
         # Resolve relative to the youtab-agent-runtime repo root.  Tests live
         # at tests/test_youtab_bootstrap.py, so go up one dir.
-        import pathlib
-        here = pathlib.Path(__file__).resolve()
+        here = Path(__file__).resolve()
         repo_root = here.parent.parent  # tests/ -> repo root
         full_path = repo_root / path
         assert full_path.exists(), f"entry point missing: {full_path}"
