@@ -52,6 +52,6 @@ def test_youtab_401_guidance_strings_present():
     assert "youtab portal" in source
 
     # Must point at the portal so users can check account/credit status.
-    assert "api.youtab.io" in source
+    assert 'Check your portal account: https://api.youtab.io"' in source
 
 

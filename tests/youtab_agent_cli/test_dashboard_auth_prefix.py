@@ -387,7 +387,7 @@ class TestPublicUrlOverride:
         ]
         assert any(
             "YOUTAB_AGENT_DASHBOARD_PUBLIC_URL" in m
-            and "youtab.domain.com" in m
+            and "youtab.domain.com" in m.replace(chr(39), " ").split()
             and "scheme" in m
             for m in warnings
         ), f"expected a scheme warning, got: {warnings!r}"

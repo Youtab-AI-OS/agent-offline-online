@@ -67,7 +67,7 @@ def main():
         f.write(f"""#!/bin/sh
 exec {PY} -m youtab_agent_cli.main "$@"
 """)
-    os.chmod(shim_path, 0o755)
+    os.chmod(shim_path, 0o700)
     os.environ["PATH"] = f"{shim_dir}:{os.environ.get('PATH','')}"
 
     kb.init_db()

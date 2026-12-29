@@ -176,8 +176,10 @@ function fixture(acknowledge = true, honorCancel = true) {
 
     if (acknowledge) {for (const marker of ['ready', 'stopped']) {fs.writeFileSync(path.join(directory, marker), token)}}
     child.timer = setInterval(() => {
-      if (honorCancel&&fs.existsSync(path.join(directory, 'cancel'))) {
-        child.exit(1)
+      if (fs.existsSync(path.join(directory, 'cancel'))) {
+        // A live rollback no longer polls for proceed. Keep the child alive.
+        if (child.timer) {clearInterval(child.timer)}
+        if (honorCancel) {child.exit(1)}
 
         return
       }

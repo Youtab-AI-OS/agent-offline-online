@@ -159,7 +159,7 @@ class TestApiKeyHeaders:
         text = 'curl -H "x-api-key: sk-local-VERYsecret-999888" https://api.example.com'
         result = redact_sensitive_text(text)
         assert "VERYsecret" not in result
-        assert "https://api.example.com" in result
+        assert result.split()[-1] == "https://api.example.com"
 
     def test_api_key_header_masked(self):
         text = "api-key: anotherOpaqueSecret1234567"

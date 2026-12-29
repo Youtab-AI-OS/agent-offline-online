@@ -22,10 +22,15 @@ export function setNestedValue(obj: Record<string, unknown>, path: string, value
   let cur: Record<string, unknown> = clone;
   for (let i = 0; i < parts.length - 1; i++) {
     if (!Object.hasOwn(cur, parts[i]) || cur[parts[i]] == null || typeof cur[parts[i]] !== "object") {
-      cur[parts[i]] = {};
+      Object.defineProperty(cur, parts[i], { value: {}, writable: true, enumerable: true, configurable: true });
     }
     cur = cur[parts[i]] as Record<string, unknown>;
   }
-  cur[parts[parts.length - 1]] = value;
+  const key = parts[parts.length - 1];
+  if (Object.hasOwn(cur, key)) {
+    if (!Reflect.set(cur, key, value)) throw new TypeError("Config field is read-only");
+  } else {
+    Object.defineProperty(cur, key, { value, writable: true, enumerable: true, configurable: true });
+  }
   return clone;
 }

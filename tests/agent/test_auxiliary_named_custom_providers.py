@@ -1,5 +1,6 @@
 """Tests for named custom provider and 'main' alias resolution in auxiliary_client."""
 
+from utils import base_url_hostname
 from unittest.mock import patch, MagicMock
 
 import pytest
@@ -301,7 +302,7 @@ class TestCustomProviderAliasCollision:
         from openai import OpenAI
         client, model = resolve_provider_client("kimi", model="my-kimi-model", raw_codex=True)
         assert isinstance(client, OpenAI)
-        assert "my-custom-kimi.example.com" in str(client.base_url)
+        assert base_url_hostname(str(client.base_url)) == "my-custom-kimi.example.com"
         assert client.api_key == "my-kimi-key"
         assert model == "my-kimi-model"
 
@@ -336,7 +337,7 @@ class TestCustomProviderAliasCollision:
             explicit_api_key="override-key",
         )
         assert isinstance(client, OpenAI)
-        assert "override.example.com" in str(client.base_url)
+        assert base_url_hostname(str(client.base_url)) == "override.example.com"
         assert client.api_key == "override-key"
 
 
@@ -365,7 +366,7 @@ class TestResolveProviderClientMainRuntimeCustom:
         )
         assert client is not None
         assert model == "explicit-glm-5.1"
-        assert "my-gateway.example.com" in str(client.base_url)
+        assert base_url_hostname(str(client.base_url)) == "my-gateway.example.com"
         assert client.api_key == "***"
 
     def test_custom_provider_main_runtime_no_credentials_falls_through(self, tmp_path, monkeypatch):
@@ -406,5 +407,5 @@ class TestResolveProviderClientMainRuntimeCustom:
         )
         assert client is not None
         assert model == "explicit-model"
-        assert "explicit.example.com" in str(client.base_url)
+        assert base_url_hostname(str(client.base_url)) == "explicit.example.com"
         assert client.api_key == "sk-explicit"

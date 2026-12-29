@@ -215,7 +215,7 @@ class TestMarkdownStripPatch:
         md = "Check [this link](https://example.com) for details"
         text, styles = _m2s(md)
         # Links should pass through — either as markdown or just preserved
-        assert "https://example.com" in text
+        assert text == md
 
     def test_heading_h1(self):
         """# H1 becomes bold text."""

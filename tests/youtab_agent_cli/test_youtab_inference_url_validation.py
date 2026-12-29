@@ -39,7 +39,7 @@ class TestValidatorRules:
                 _validate_youtab_inference_url_from_network("https://attacker.com/v1")
                 is None
             )
-        assert any("attacker.com" in rec.message for rec in caplog.records)
+        assert any(rec.args == ("attacker.com",) and "refusing inference URL host" in rec.message for rec in caplog.records)
 
 
 

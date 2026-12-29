@@ -151,7 +151,7 @@ class TestWebExtractDisplay:
             ]
         }
         msg = get_cute_tool_message("web_extract", args, 0.3)
-        assert "test.org" in msg
+        assert "test.org" in msg.split()
 
 
 
@@ -166,7 +166,7 @@ class TestWebExtractDisplay:
         }
         msg = get_cute_tool_message("web_extract", args, 0.4)
         # First item is a string, so domain should come from it
-        assert "direct.com" in msg
+        assert "direct.com" in msg.split()
 
     def test_web_extract_empty_urls(self):
         """Empty urls list - shows 'pages' placeholder."""

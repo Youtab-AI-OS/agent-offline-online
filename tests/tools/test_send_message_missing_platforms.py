@@ -1,5 +1,6 @@
 """Tests for _send_mattermost, _send_matrix, _send_homeassistant, _send_dingtalk."""
 
+from utils import base_url_hostname
 import asyncio
 import os
 from types import SimpleNamespace
@@ -125,7 +126,7 @@ class TestSendMattermost:
 
         assert result["success"] is True
         call_kwargs = session.post.call_args
-        assert "https://mm.env.com" in call_kwargs[0][0]
+        assert base_url_hostname(call_kwargs[0][0]) == "mm.env.com"
         assert call_kwargs[1]["headers"]["Authorization"] == "Bearer env-tok"
 
 
@@ -224,7 +225,7 @@ class TestSendHomeAssistant:
 
         assert result["success"] is True
         url = session.post.call_args[0][0]
-        assert "hass.env.com" in url
+        assert base_url_hostname(url) == "hass.env.com"
 
 
 # ---------------------------------------------------------------------------

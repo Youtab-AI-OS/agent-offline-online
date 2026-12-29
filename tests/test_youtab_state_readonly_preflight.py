@@ -76,7 +76,7 @@ class TestRepairScope:
     def test_repairs_readonly_db_inside_home(self, youtab_home):
         db = youtab_home / "state.db"
         _make_db(db)
-        os.chmod(db, 0o444)
+        os.chmod(db, 0o400)
 
         preflight_db_writability(db, db_label="state.db")
 
@@ -87,8 +87,8 @@ class TestRepairScope:
         _make_wal_db(db)
         wal = db.with_name(db.name + "-wal")
         assert wal.is_file(), "fixture must leave a -wal behind"
-        os.chmod(db, 0o444)
-        os.chmod(wal, 0o444)
+        os.chmod(db, 0o400)
+        os.chmod(wal, 0o400)
 
         preflight_db_writability(db, db_label="state.db")
 
@@ -101,12 +101,12 @@ class TestRepairScope:
         sub.mkdir()
         db = sub / "kanban.db"
         _make_db(db)
-        os.chmod(sub, 0o555)
+        os.chmod(sub, 0o500)
         try:
             preflight_db_writability(db, db_label="kanban.db")
             assert os.access(sub, os.W_OK)
         finally:
-            os.chmod(sub, 0o755)
+            os.chmod(sub, 0o700)
 
 
 class TestRefusalOutsideScope:
@@ -115,7 +115,7 @@ class TestRefusalOutsideScope:
         outside.mkdir()
         db = outside / "custom.db"
         _make_db(db)
-        os.chmod(db, 0o444)
+        os.chmod(db, 0o400)
         try:
             with pytest.raises(sqlite3.OperationalError) as exc_info:
                 preflight_db_writability(db, db_label="custom.db")
@@ -125,7 +125,7 @@ class TestRefusalOutsideScope:
             # Must NOT have silently chmod'd a file outside the home tree.
             assert not os.access(db, os.W_OK)
         finally:
-            os.chmod(db, 0o644)
+            os.chmod(db, 0o600)
 
     def test_wal_error_warns_against_deletion(self, youtab_home, tmp_path):
         outside = tmp_path / "elsewhere"
@@ -133,7 +133,7 @@ class TestRefusalOutsideScope:
         db = outside / "custom.db"
         _make_wal_db(db)
         wal = db.with_name(db.name + "-wal")
-        os.chmod(wal, 0o444)
+        os.chmod(wal, 0o400)
         try:
             with pytest.raises(sqlite3.OperationalError) as exc_info:
                 preflight_db_writability(db, db_label="custom.db")
@@ -141,7 +141,7 @@ class TestRefusalOutsideScope:
             assert str(wal) in msg
             assert "Do NOT delete" in msg
         finally:
-            os.chmod(wal, 0o644)
+            os.chmod(wal, 0o600)
 
 
 class TestSkips:
@@ -164,7 +164,7 @@ class TestSessionDBIntegration:
         for suffix in ("", "-wal", "-shm"):
             p = db_path.with_name(db_path.name + suffix)
             if p.is_file():
-                os.chmod(p, 0o444)
+                os.chmod(p, 0o400)
 
         db = SessionDB(db_path)  # must not raise "readonly database"
         try:
@@ -180,7 +180,7 @@ class TestSessionDBIntegration:
         db_path = outside / "state.db"
         first = SessionDB(db_path)
         first.close()
-        os.chmod(db_path, 0o444)
+        os.chmod(db_path, 0o400)
         youtab_state._set_last_init_error(None)
         try:
             with pytest.raises(sqlite3.OperationalError) as exc_info:
@@ -189,5 +189,5 @@ class TestSessionDBIntegration:
             assert str(db_path) in msg
             assert "chmod" in msg
         finally:
-            os.chmod(db_path, 0o644)
+            os.chmod(db_path, 0o600)
             youtab_state._set_last_init_error(None)

@@ -632,7 +632,7 @@ def test_run_doctor_dashscope_retries_china_endpoint_after_intl_unauthorized(mon
 
     def fake_get(url, headers=None, timeout=None):
         calls.append((url, headers, timeout))
-        status = 200 if "dashscope.aliyuncs.com" in url else 401
+        status = 401 if url == "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/models" else 200
         return types.SimpleNamespace(status_code=status)
 
     import httpx

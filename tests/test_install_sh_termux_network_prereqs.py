@@ -16,7 +16,7 @@ def test_install_script_has_connectivity_probe_and_termux_guidance() -> None:
     text = INSTALL_SH.read_text(encoding="utf-8")
     assert "check_network_prerequisites()" in text
     assert "https://pypi.org/simple/" in text
-    assert "https://duckduckgo.com/" in text
+    assert 'local checks=("https://pypi.org/simple/" "https://duckduckgo.com/")' in (line.strip() for line in text.splitlines())
     assert "termux-change-repo" in text
     assert "pkg install -y ca-certificates curl && pkg update" in text
     assert "check_network_prerequisites" in text

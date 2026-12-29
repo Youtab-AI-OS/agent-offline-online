@@ -86,7 +86,8 @@ function run(base: string, body: string) {
   expect(result.stdout, result.stderr).toContain('TRANSACTION_FIXTURE_OK')
 }
 
-describe.runIf(process.platform === 'win32')('native Inno transaction fixtures (no Installer or real account)', () => {
+// Native PowerShell fixtures enforce their own 30s process deadline.
+describe.runIf(process.platform === 'win32')('native Inno transaction fixtures (no Installer or real account)', { timeout: 35_000 }, () => {
   it.each(['false', 'throw'])('retains pending registration and programs when metadata restore returns %s', (mode) => {
     const f = fixture()
 

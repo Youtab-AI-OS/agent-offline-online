@@ -64,7 +64,7 @@ def partial_error_tree(tmp_path):
     locked.write_text("needle in locked\n", encoding="utf-8")
     os.chmod(locked, 0o000)
     yield root
-    os.chmod(locked, 0o755)  # let pytest clean up tmp_path
+    os.chmod(locked, 0o700)  # let pytest clean up tmp_path
 
 
 # Run every test once per available backend method.

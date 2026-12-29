@@ -594,12 +594,10 @@ def test_the_documents_ci_claim_matches_the_workflow():
                    workflow.find("\n  javascript:")]
     assert "verify_backends.py" in job, "the workflow slice is wrong; re-anchor"
 
-    matrix = re.search(r"^\s*os:\s*\[(?P<list>[^\]]*)\]", job, re.MULTILINE)
-    include = re.search(
-        r"^\s*include:\s*$(?P<body>(?:\n\s+.*)+?)(?=\n\s*#|\n\s*\w+:)",
-        job, re.MULTILINE)
-    active = (matrix.group("list") if matrix else "") + (
-        include.group("body") if include else "")
+    import yaml
+
+    matrix = yaml.safe_load(workflow)["jobs"]["wake-word-backends"]["strategy"]["matrix"]
+    active = set(matrix["os"]) | {entry["os"] for entry in matrix.get("include", [])}
 
     text = DOC.read_text(encoding="utf-8")
     for runner in ("ubuntu-latest", "windows-latest", "macos-latest"):

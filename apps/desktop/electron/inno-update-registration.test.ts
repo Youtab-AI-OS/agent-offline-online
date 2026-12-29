@@ -129,7 +129,8 @@ function run(base: string, body: string) {
   expect(result.stdout, result.stderr).toContain('REGISTRATION_FIXTURE_OK')
 }
 
-describe.runIf(process.platform === 'win32')('native current-user Inno registration metadata fixtures', () => {
+// Native PowerShell fixtures enforce their own 30s process deadline.
+describe.runIf(process.platform === 'win32')('native current-user Inno registration metadata fixtures', { timeout: 35_000 }, () => {
   it('durably snapshots exact bounded files and all registry types without expanding strings', () => {
     const f = fixture()
 
