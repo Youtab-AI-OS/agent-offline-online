@@ -57,7 +57,7 @@ from typing import Optional, Sequence
 #     works correctly on Linux/macOS.
 #   * On POSIX, managed-mode (NixOS) relies on the exact ``_open()`` /
 #     ``doRollover()`` lifecycle of stdlib ``RotatingFileHandler`` (the
-#     ``_ManagedRotatingFileHandler`` subclass chmods 0660 after each). CLH
+#     ``_ManagedRotatingFileHandler`` subclass opens logs privately before enabling group access). CLH
 #     opens lazily and rotates differently, which breaks the group-writable
 #     guarantee and the eager file-creation those paths depend on.
 # Aliasing keeps every existing ``RotatingFileHandler`` reference in this
@@ -482,11 +482,8 @@ class _ManagedRotatingFileHandler(RotatingFileHandler):
     Two responsibilities:
 
     1.  In managed mode (NixOS), the stateDir uses setgid (2770) so new files
-        inherit the youtab group. However, both ``_open()`` (initial creation)
-        and ``doRollover()`` create files via ``open()``, which uses the
-        process umask — typically 0022, producing 0644. This subclass applies
-        ``chmod 0660`` after both operations so the gateway and interactive
-        users can share log files.
+        inherit the youtab group. Create files privately and grant group
+        access on the open descriptor, including after rollover.
 
     2.  ``RotatingFileHandler`` keeps an open file descriptor.  If anything
         rotates the file *externally* (``logrotate``, manual ``mv``,
@@ -510,12 +507,16 @@ class _ManagedRotatingFileHandler(RotatingFileHandler):
         self._stat_ino: Optional[int] = None
         self._record_stream_stat()
 
-    def _chmod_if_managed(self):
-        if self._managed:
-            try:
-                os.chmod(self.baseFilename, 0o660)
-            except OSError:
-                pass
+    @staticmethod
+    def _open_managed_log(path, flags):
+        fd = os.open(path, flags | os.O_NOFOLLOW, 0o600)
+        try:
+            if os.fstat(fd).st_uid == os.geteuid():
+                os.fchmod(fd, 0o660)
+            return fd
+        except BaseException:
+            os.close(fd)
+            raise
 
     def _record_stream_stat(self) -> None:
         """Snapshot dev/ino of ``baseFilename`` so we can detect external rotation."""
@@ -598,13 +599,13 @@ class _ManagedRotatingFileHandler(RotatingFileHandler):
         super().handleError(record)
 
     def _open(self):
-        stream = super()._open()
-        self._chmod_if_managed()
-        return stream
+        if not self._managed or os.name != "posix":
+            return super()._open()
+        return open(self.baseFilename, self.mode, encoding=self.encoding,
+                    errors=self.errors, opener=self._open_managed_log)
 
     def doRollover(self):
         super().doRollover()
-        self._chmod_if_managed()
         # Our own rollover writes a new baseFilename; refresh the snapshot
         # so the next emit doesn't mistake it for external rotation.
         self._record_stream_stat()

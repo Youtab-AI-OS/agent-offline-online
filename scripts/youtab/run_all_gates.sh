@@ -155,6 +155,8 @@ scripts/run_tests.sh \
   tests/youtab_runtime \
   tests/youtab_agent_cli \
   tests/tools \
+  tests/test_atomic_replace_symlinks.py \
+  tests/test_youtab_logging.py \
   --file-retries 0 \
   -q | tee "$evidence_dir/unit-integration-e2e.log"
 record unit-integration-e2e $?
