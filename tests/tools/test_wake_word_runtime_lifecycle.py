@@ -545,6 +545,8 @@ def test_a_second_session_inherits_no_cooldown(wired):
     assert first._last_fire > 0.0, "the first session did not arm its cooldown"
     assert ww.stop_listening(owner=owner) is True
 
+    # Hold the simulated utterance until the fresh cooldown has been observed.
+    wired.fire = False
     second = ww.start_listening(lambda: fires.append(2), owner=owner, config={})
     try:
         assert second._last_fire == 0.0
@@ -552,6 +554,7 @@ def test_a_second_session_inherits_no_cooldown(wired):
             "a fresh session's fire gate is already closed"
         )
         assert second.cooldown == ww._FIRE_COOLDOWN_SECONDS
+        wired.engines[-1].fire = True
         _poll_until(lambda: 2 in fires, "the second session to fire")
     finally:
         assert ww.stop_listening(owner=owner) is True
@@ -593,11 +596,23 @@ def test_a_second_session_inherits_no_dead_microphone_verdict(monkeypatch, wired
     assert ww.audio_is_silent() is True
     assert ww.stop_listening(owner=owner) is True
 
+    read_entered = threading.Event()
+    release_read = threading.Event()
+    original_read = _Stream.read
+
+    def blocked_read(stream, n):
+        read_entered.set()
+        release_read.wait(timeout=_SCHEDULING_CEILING_S)
+        return original_read(stream, n)
+
+    monkeypatch.setattr(_Stream, "read", blocked_read)
     second = ww.start_listening(lambda: None, owner=owner, config={})
     try:
+        assert read_entered.wait(timeout=_SCHEDULING_CEILING_S)
         assert second.audio_silent is False
         assert second._silent_frames == 0
     finally:
+        release_read.set()
         assert ww.stop_listening(owner=owner) is True
 
 

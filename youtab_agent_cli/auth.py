@@ -53,6 +53,7 @@ from youtab_constants import OPENROUTER_BASE_URL, secure_parent_dir
 from agent.credential_persistence import sanitize_borrowed_credential_payload
 from utils import atomic_replace, atomic_yaml_write, env_float, is_truthy_value
 
+from youtab_agent_cli._subprocess_compat import _can_open_graphical_browser
 from youtab_agent_cli.auth_errors import AuthError
 from youtab_agent_cli.auth_storage import _auth_file_path, _auth_lock_holder_for, _file_lock, read_auth_document
 from youtab_agent_cli.profile_inference import (
@@ -60,6 +61,7 @@ from youtab_agent_cli.profile_inference import (
     _is_expiring,
     _coerce_ttl_seconds,
     _optional_base_url,
+    _youtab_inference_env_override,
     _youtab_portal_env_override,
     _decode_jwt_claims,
     _youtab_invoke_jwt_status,
@@ -2057,27 +2059,6 @@ def _validate_youtab_inference_url_from_network(url: Optional[str]) -> Optional[
     return cleaned.rstrip("/")
 
 
-def _youtab_inference_env_override() -> Optional[str]:
-    """Return the user-set ``YOUTAB_INFERENCE_BASE_URL`` override, if any.
-
-    This is the documented dev/staging escape hatch. The env source is
-    trusted (the OS user set it themselves), so it is intentionally NOT
-    gated by the network host allowlist — unlike Portal-returned URLs.
-
-    Returns a trailing-slash-stripped non-empty string, or ``None`` when
-    the env var is unset/blank.
-    """
-    return _optional_base_url(os.getenv("YOUTAB_INFERENCE_BASE_URL"))
-
-
-
-
-
-
-
-
-
-
 def _youtab_invoke_jwt_is_usable(
     token: Any,
     *,
@@ -3092,83 +3073,6 @@ def _is_remote_session() -> bool:
         if os.getenv(var):
             return True
     return False
-
-
-# Console/text-mode browsers that ``webbrowser`` will happily launch INSIDE
-# the terminal.  Opening one of these is worse than not opening anything —
-# it hijacks the user's TTY with an unusable text browser (the xAI OAuth
-# "Account Management" page rendered in w3m, reported May 2026) instead of
-# letting them copy the URL to a real browser.  When the resolved browser is
-# one of these we refuse to auto-open and fall back to the print-the-URL
-# path, same as a remote session.
-_CONSOLE_BROWSER_NAMES: FrozenSet[str] = frozenset(
-    {
-        "w3m",
-        "lynx",
-        "links",
-        "links2",
-        "elinks",
-        "www-browser",
-        "browsh",  # TUI browser — still hijacks the terminal
-    }
-)
-
-
-def _can_open_graphical_browser() -> bool:
-    """Return True only when a *graphical* browser is likely to open.
-
-    ``webbrowser.open()`` resolves to whatever the platform offers, and on a
-    headless / CLI-only Linux box with no GUI browser installed that is often
-    a text-mode browser (w3m/lynx/links) which launches inside the terminal
-    and takes over the user's session.  This guard distinguishes "a real
-    windowed browser will pop up" from "a console browser will hijack the
-    TTY", so callers can fall back to printing the URL instead.
-
-    Heuristics:
-      * Respect ``$BROWSER`` — if it names a known console browser, refuse.
-      * On Linux, require a display server (``$DISPLAY`` / ``$WAYLAND_DISPLAY``)
-        unless ``$BROWSER`` points at something graphical; no display server
-        almost always means no GUI browser.
-      * Ask ``webbrowser.get()`` what it resolved to and refuse when the
-        underlying command is a known console browser.
-      * macOS and Windows always have a usable default GUI browser.
-    """
-    import webbrowser as _webbrowser
-
-    def _names_console_browser(value: str) -> bool:
-        token = value.strip().split()[0] if value.strip() else ""
-        base = os.path.basename(token).lower()
-        return base in _CONSOLE_BROWSER_NAMES
-
-    browser_env = os.environ.get("BROWSER", "")
-    if browser_env and _names_console_browser(browser_env):
-        return False
-
-    if sys.platform.startswith("linux"):
-        has_display = bool(
-            os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")
-        )
-        # An explicit graphical $BROWSER can work without $DISPLAY in odd
-        # setups, but a console $BROWSER already returned False above, so the
-        # only way to reach here with a $BROWSER set is a graphical one.
-        if not has_display and not browser_env:
-            return False
-
-    try:
-        controller = _webbrowser.get()
-    except Exception:
-        # No browser resolvable at all → definitely don't auto-open.
-        return False
-
-    candidate = (
-        getattr(controller, "name", "")
-        or getattr(controller, "basename", "")
-        or ""
-    )
-    if candidate and _names_console_browser(candidate):
-        return False
-
-    return True
 
 
 def _ssh_user_at_host() -> str:

@@ -3310,7 +3310,7 @@ _MD_EXCESS_NL = re.compile(r'\n{3,}')
 # Emoji + variation selectors/ZWJ — TTS providers render these as awkward
 # pauses or literal descriptions ("smiling face"), breaking the speech flow.
 _EMOJI = re.compile(
-    '[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200D\U000E0020-\U000E007F]+'
+    r'[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200D\U000E0020-\U000E007F]+'
 )
 
 # Strip <think>...</think> reasoning blocks before TTS — models with

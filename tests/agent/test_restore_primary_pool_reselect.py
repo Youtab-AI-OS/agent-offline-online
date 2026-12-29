@@ -163,5 +163,5 @@ class TestRestorePrimaryPoolReselect:
         result = agent._restore_primary_runtime()
 
         assert result is True
-        assert "custom-endpoint.example.com" in agent.base_url
-        assert "custom-endpoint.example.com" in agent._client_kwargs["base_url"]
+        assert agent.base_url == "https://custom-endpoint.example.com/v1"
+        assert agent._client_kwargs["base_url"] == "https://custom-endpoint.example.com/v1"

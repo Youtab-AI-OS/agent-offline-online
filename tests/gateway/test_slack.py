@@ -2364,7 +2364,7 @@ class TestFormatMessage:
     def test_nested_bold_in_link(self, adapter):
         """Bold inside link label — label is stashed before bold pass."""
         result = adapter.format_message("[**bold**](https://example.com)")
-        assert "https://example.com" in result
+        assert result.partition("|")[0] == "<https://example.com"
         assert "bold" in result
 
 

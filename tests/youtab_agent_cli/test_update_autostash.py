@@ -321,7 +321,7 @@ def test_update_autostash_survives_undeletable_untracked_dir(tmp_path):
     pkg = tmp_path / "packaging" / "homebrew"
     pkg.mkdir(parents=True)
     (pkg / "youtab-agent-runtime.rb").write_text("formula\n", encoding="utf-8")
-    os.chmod(pkg, 0o555)  # undeletable contents, like a root-owned dir
+    os.chmod(pkg, 0o500)  # undeletable contents, like a root-owned dir
     try:
         stash_ref = youtab_main._stash_local_changes_if_needed(["git"], tmp_path)
         assert stash_ref
@@ -336,4 +336,4 @@ def test_update_autostash_survives_undeletable_untracked_dir(tmp_path):
         assert (tmp_path / "tracked.txt").read_text(encoding="utf-8") == "v2 local change\n"
         assert (pkg / "youtab-agent-runtime.rb").read_text(encoding="utf-8") == "formula\n"
     finally:
-        os.chmod(pkg, 0o755)
+        os.chmod(pkg, 0o700)

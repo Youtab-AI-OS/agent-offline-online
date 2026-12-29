@@ -1,5 +1,6 @@
 """Tests that _try_activate_fallback updates the context compressor."""
 
+from utils import base_url_hostname
 from unittest.mock import MagicMock, patch
 
 from run_agent import AIAgent
@@ -55,7 +56,7 @@ def test_compressor_updated_on_fallback(mock_ctx_len, mock_resolve):
     fb_client.api_key = "sk-fallback"
     mock_resolve.return_value = (fb_client, None)
 
-    agent._is_direct_openai_url = lambda url: "api.openai.com" in url
+    agent._is_direct_openai_url = lambda url: base_url_hostname(url) == "api.openai.com"
     agent._emit_status = lambda msg: None
 
     result = agent._try_activate_fallback()

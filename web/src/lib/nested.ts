@@ -21,11 +21,19 @@ export function setNestedValue(obj: Record<string, unknown>, path: string, value
   const clone = structuredClone(obj);
   let cur: Record<string, unknown> = clone;
   for (let i = 0; i < parts.length - 1; i++) {
-    if (!Object.hasOwn(cur, parts[i]) || cur[parts[i]] == null || typeof cur[parts[i]] !== "object") {
-      cur[parts[i]] = {};
+    const key = parts[i];
+    const child = Object.getOwnPropertyDescriptor(cur, key)?.value;
+    if (child !== null && typeof child === "object") {
+      cur = child;
+    } else {
+      const next = {};
+      Object.defineProperty(cur, key, { value: next, writable: true, enumerable: true, configurable: true });
+      cur = next;
     }
-    cur = cur[parts[i]] as Record<string, unknown>;
   }
-  cur[parts[parts.length - 1]] = value;
+  const key = parts[parts.length - 1];
+  Object.defineProperty(cur, key, Object.hasOwn(cur, key)
+    ? { value }
+    : { value, writable: true, enumerable: true, configurable: true });
   return clone;
 }

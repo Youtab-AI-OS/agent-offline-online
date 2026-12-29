@@ -452,8 +452,7 @@ class TestPromptPluginEnvVars:
 
         mock_save.assert_called_once_with("LANGFUSE_PUBLIC_KEY", "pk-lf-123")
         # Should show url hint
-        printed = " ".join(str(c) for c in console.print.call_args_list)
-        assert "langfuse.com" in printed
+        console.print.assert_any_call("  [dim]Get yours at: https://langfuse.com[/dim]")
 
     def test_secret_uses_masked_prompt(self):
         from youtab_agent_cli.plugins_cmd import _prompt_plugin_env_vars

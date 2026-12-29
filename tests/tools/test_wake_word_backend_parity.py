@@ -237,11 +237,10 @@ def test_the_macos_arm_runner_is_active_and_the_intel_trap_is_still_recorded():
 
     # It has to be in the *matrix*, not merely mentioned in a comment -- which
     # is exactly the state this test used to describe.
-    matrix = re.search(r"^\s*os:\s*\[(?P<list>[^\]]*)\]", job, re.MULTILINE)
-    include = re.search(r"^\s*include:\s*$(?P<body>(?:\n\s+.*)+?)(?=\n\s*#|\n\s*\w+:)",
-                        job, re.MULTILINE)
-    active = (matrix.group("list") if matrix else "") + (
-        include.group("body") if include else "")
+    import yaml
+
+    matrix = yaml.safe_load(text)["jobs"]["wake-word-backends"]["strategy"]["matrix"]
+    active = set(matrix["os"]) | {entry["os"] for entry in matrix.get("include", [])}
     assert "macos-latest" in active, (
         "macos-latest is named in the job but not in the active matrix or its "
         "include: block, so no macOS job is produced"

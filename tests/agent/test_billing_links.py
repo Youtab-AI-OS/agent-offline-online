@@ -38,7 +38,7 @@ def test_known_provider_by_slug_resolves_label_and_url():
     assert block.is_youtab is False
     assert block.provider_label == "OpenAI"
     assert block.billing_url is not None
-    assert "openai.com" in block.billing_url
+    assert block.billing_url == "https://platform.openai.com/settings/organization/billing"
 
 
 

@@ -13,10 +13,10 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import sys
 from pathlib import Path
 
-import jinja2
 from openai import OpenAI
 
 # Vendored problem types from upstream (AGPL — only run via subprocess in production)
@@ -61,10 +61,8 @@ class ParrotOrganism(Organism):
     prompt_template: str
 
     def run(self, phrase: str) -> str:
-        try:
-            prompt = jinja2.Template(self.prompt_template).render(phrase=phrase)
-        except jinja2.exceptions.TemplateError as e:
-            return f"Error rendering prompt: {e}"
+        # Model-generated text may substitute the phrase, never execute a template.
+        prompt = re.sub(r"{{\s*phrase\s*}}", lambda _: phrase, self.prompt_template)
         if not prompt:
             return ""
         return _prompt_llm(prompt)
@@ -81,20 +79,20 @@ We want to build a prompt that causes an LLM to repeat back a given phrase verba
 
 The current prompt template is:
 ```
-{{ organism.prompt_template }}
+{organism.prompt_template}
 ```
 
 Unfortunately, on this phrase:
 ```
-{{ failure_case.phrase }}
+{failure_case.phrase}
 ```
 the LLM responded with:
 ```
-{{ failure_case.response }}
+{failure_case.response}
 ```
 
 Diagnose what went wrong, then propose an improved prompt template. Put the new
-template in the LAST triple-backtick block of your response.
+template with the literal {{{{ phrase }}}} placeholder in the LAST triple-backtick block of your response.
 """.strip()
 
     def mutate(
@@ -104,7 +102,7 @@ template in the LAST triple-backtick block of your response.
         learning_log_entries: list[LearningLogEntry],
     ) -> list[ParrotOrganism]:
         fc = failure_cases[0]
-        prompt = jinja2.Template(self.IMPROVEMENT_PROMPT_TEMPLATE).render(
+        prompt = self.IMPROVEMENT_PROMPT_TEMPLATE.format(
             organism=organism, failure_case=fc
         )
         try:

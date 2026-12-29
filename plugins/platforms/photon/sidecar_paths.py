@@ -38,6 +38,7 @@ import filecmp
 import logging
 import os
 import shutil
+import tempfile
 from pathlib import Path
 from typing import Optional
 
@@ -54,6 +55,7 @@ _MIRROR_FILES = (
     "package.json",
     "package-lock.json",
     "patch-spectrum-mixed-attachments.mjs",
+    "patch-domutils.mjs",
 )
 
 
@@ -64,11 +66,9 @@ def dir_writable(path: Path) -> bool:
     mounts), so probe with a real create+unlink like the WhatsApp bridge
     resolver does.
     """
-    probe = path / ".youtab-agent-runtime-write-probe"
     try:
-        probe.touch()
-        probe.unlink()
-        return True
+        with tempfile.NamedTemporaryFile(dir=path):
+            return True
     except OSError:
         return False
 

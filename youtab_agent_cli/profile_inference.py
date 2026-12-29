@@ -58,6 +58,19 @@ def _optional_base_url(value: Any) -> Optional[str]:
     return cleaned if cleaned else None
 
 
+def _youtab_inference_env_override() -> Optional[str]:
+    """Return the user-set ``YOUTAB_INFERENCE_BASE_URL`` override, if any.
+
+    This is the documented dev/staging escape hatch. The env source is
+    trusted (the OS user set it themselves), so it is intentionally NOT
+    gated by the network host allowlist — unlike Portal-returned URLs.
+
+    Returns a trailing-slash-stripped non-empty string, or ``None`` when
+    the env var is unset/blank.
+    """
+    return _optional_base_url(os.getenv("YOUTAB_INFERENCE_BASE_URL"))
+
+
 def _youtab_portal_env_override() -> Optional[str]:
     """Return the user/deployment-set Portal base URL override, if any.
 

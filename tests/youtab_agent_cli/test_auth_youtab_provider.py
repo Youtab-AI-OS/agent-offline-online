@@ -394,7 +394,7 @@ def test_get_youtab_auth_status_checks_credential_pool(tmp_path, monkeypatch):
 
     status = auth.get_youtab_auth_status()
     assert status["logged_in"] is True
-    assert "example.com" in str(status.get("portal_base_url", ""))
+    assert status["portal_base_url"] == "https://portal.example.com"
 
 
 def test_get_youtab_auth_status_empty_returns_not_logged_in(tmp_path, monkeypatch):

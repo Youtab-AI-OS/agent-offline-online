@@ -63,7 +63,7 @@ def _python_copy_command(output_placeholder: str = "{output_path}") -> str:
 def _shell_command(*args: str) -> str:
     """Return a shell command string for subprocess.Popen(shell=True)."""
     if os.name == "nt":
-        return subprocess.list2cmdline(list(args))
+        return " ".join(f'"{arg}"' for arg in args)
     return " ".join(shlex.quote(str(arg)) for arg in args)
 
 

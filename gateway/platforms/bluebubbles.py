@@ -838,17 +838,21 @@ class BlueBubblesAdapter(BasePlatformAdapter):
             not isinstance(att_guid, str)
             or not att_guid
             or len(att_guid) > _ATTACHMENT_GUID_MAX_CHARS
+            or re.fullmatch(r"[A-Za-z0-9_-]+", att_guid) is None
         ):
             logger.warning("[bluebubbles] ignored invalid attachment GUID")
             return None
         if not self.client:
             return None
         try:
-            encoded = quote(att_guid, safe="")
+            # Supply only a path to the URL builder. The configured authority is immutable.
+            server = httpx.URL(self.server_url)
+            target = server.copy_with(path=f"{server.path.rstrip('/')}/api/v1/attachment/{att_guid}/download")
             resp = await self.client.get(
-                self._api_url(f"/api/v1/attachment/{encoded}/download"),
+                target,
+                params={"password": self.password},
                 timeout=60,
-                follow_redirects=True,
+                follow_redirects=False,
             )
             resp.raise_for_status()
             data = resp.content

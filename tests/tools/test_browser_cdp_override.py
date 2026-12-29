@@ -58,7 +58,7 @@ class TestResolveCdpOverride:
         assert "access_token=***" in logged_raw
         assert "access_token=***" in logged_version_url
         assert "access_token=***" in logged_error
-        assert logged_version_url.startswith("https://cdp.example")
+        assert logged_version_url.split("?", 1)[0] == "https://cdp.example"
 
     def test_normalizes_provider_returned_http_cdp_url_when_creating_session(self, monkeypatch):
         import tools.browser_tool as browser_tool

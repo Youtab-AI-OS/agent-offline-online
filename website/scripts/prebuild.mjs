@@ -24,7 +24,8 @@
 
 import { spawnSync } from "node:child_process";
 import { fetchSkillsIndex } from "./skills-index-input.mjs";
-import { mkdirSync, writeFileSync, existsSync, statSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { renameSync, unlinkSync, mkdirSync, writeFileSync, existsSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -85,7 +86,14 @@ async function ensureUnifiedIndex() {
   try {
     const text = await fetchSkillsIndex(UNIFIED_INDEX_URL);
     mkdirSync(dirname(unifiedIndexFile), { recursive: true });
-    writeFileSync(unifiedIndexFile, text);
+    const temporary = unifiedIndexFile + "." + randomUUID();
+    writeFileSync(temporary, text, { flag: "wx" });
+    try {
+      renameSync(temporary, unifiedIndexFile);
+    } catch (error) {
+      unlinkSync(temporary);
+      throw error;
+    }
     console.log(
       `[prebuild] downloaded skills-index.json from ${UNIFIED_INDEX_URL} ` +
         `(${(text.length / 1024).toFixed(0)} KB)`,

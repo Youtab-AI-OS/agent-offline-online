@@ -384,10 +384,8 @@ def test_ensure_audit_log_creates_with_0o600(youtab_home, tmp_path):
     assert mode == 0o600
 
 
-def test_ensure_audit_log_tightens_existing_perms(youtab_home, tmp_path):
-    audit = tmp_path / "audit.log"
-    audit.write_text("preexisting content\n", encoding="utf-8")
-    os.chmod(audit, 0o644)
+def test_ensure_audit_log_tightens_existing_perms(youtab_home, permission_file):
+    audit = permission_file("audit.log", "preexisting content\n", 0o644)
     ip.ensure_audit_log(audit)
     mode = audit.stat().st_mode & 0o777
     assert mode == 0o600

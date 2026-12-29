@@ -1,5 +1,6 @@
 """Tests for the provider module registry and profiles."""
 
+from utils import base_url_hostname
 from providers import get_provider_profile, _REGISTRY
 from providers.base import ProviderProfile, OMIT_TEMPERATURE
 
@@ -22,7 +23,7 @@ class TestNvidiaProfile:
 
     def test_base_url(self):
         p = get_provider_profile("nvidia")
-        assert "nvidia.com" in p.base_url
+        assert base_url_hostname(p.base_url) == "integrate.api.nvidia.com"
 
 
 

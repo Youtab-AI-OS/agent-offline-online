@@ -358,6 +358,20 @@ class TestAddRotatingHandler:
                 logger.removeHandler(h)
                 h.close()
 
+    def test_managed_log_refuses_symlink(self, tmp_path):
+        if os.name != "posix":
+            return
+        target = tmp_path / "private"
+        target.write_text("unchanged", encoding="utf-8")
+        target.chmod(0o600)
+        link = tmp_path / "managed.log"
+        link.symlink_to(target)
+        with patch("youtab_agent_cli.config.is_managed", return_value=True):
+            with pytest.raises(OSError):
+                youtab_logging._ManagedRotatingFileHandler(link)
+        assert stat.S_IMODE(target.stat().st_mode) == 0o600
+        assert target.read_text(encoding="utf-8") == "unchanged"
+
     def test_managed_mode_initial_open_sets_group_writable(self, tmp_path):
         log_path = tmp_path / "managed-open.log"
         logger = logging.getLogger("_test_rotating_managed_open")

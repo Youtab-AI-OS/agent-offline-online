@@ -12,7 +12,7 @@ use std::time::{Duration, Instant};
 const WEBVIEW_STANDALONE: &[u8] = include_bytes!("../assets/MicrosoftEdgeWebView2RuntimeInstallerX64.exe");
 #[cfg(windows)]
 const STANDALONE_SHA256: &str =
-    "1c401b327fbc7bb9731b4e350a2194f083cbc3ede46508d52e1cae6610a39bea";
+    "3676000d661ef2532b384d985c4e508862f3f7c0426a9e7c66895c28d9f0c8ac";
 #[cfg(windows)]
 const INSTALL_TIMEOUT: Duration = Duration::from_secs(10 * 60);
 #[cfg(windows)]

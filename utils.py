@@ -18,6 +18,16 @@ logger = logging.getLogger(__name__)
 
 
 TRUTHY_STRINGS = frozenset({"1", "true", "yes", "on"})
+_CACHE_FINGERPRINT_KEY = os.urandom(32)
+
+
+def credential_cache_digest(value: str, *, purpose: bytes) -> bytes:
+    """Return a process-local, purpose-separated credential cache fingerprint."""
+    from cryptography.hazmat.primitives import hashes, hmac
+
+    mac = hmac.HMAC(_CACHE_FINGERPRINT_KEY, hashes.SHA256())
+    mac.update(purpose + b"\0" + value.encode("utf-8"))
+    return mac.finalize()
 
 
 def is_truthy_value(value: Any, default: bool = False) -> bool:

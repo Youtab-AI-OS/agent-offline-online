@@ -1,5 +1,6 @@
 """Tests for the Microsoft Teams platform adapter plugin."""
 
+from utils import base_url_hostname
 import json
 import sys
 import types
@@ -647,7 +648,7 @@ class TestTeamsStandaloneSend:
 
         activity_url, activity_kwargs = session.calls[1]
         # Default service URL when TEAMS_SERVICE_URL is unset
-        assert "smba.trafficmanager.net" in activity_url
+        assert base_url_hostname(activity_url) == "smba.trafficmanager.net"
         assert "/v3/conversations/19:abc@thread.skype/activities" in activity_url
         assert activity_kwargs["headers"]["Authorization"] == "Bearer the-token"
         assert activity_kwargs["json"]["text"] == "hello cron"

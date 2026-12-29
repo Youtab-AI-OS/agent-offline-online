@@ -3351,7 +3351,7 @@ class TestValidateProviderCredential:
 
         class _Client:
             def __init__(self, *a, **k):
-                pass
+                self.base_url = k["base_url"]
 
             def __enter__(self):
                 return self
@@ -3360,7 +3360,7 @@ class TestValidateProviderCredential:
                 return False
 
             def get(self, url, *a, headers=None, **k):
-                captured["url"] = url
+                captured["url"] = self.base_url.rstrip("/") + "/" + url
                 captured["headers"] = headers
                 return _Resp()
 

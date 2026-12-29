@@ -752,13 +752,27 @@ def _reset_tui_gateway_server_state():
     # ``get_youtab_home()`` call (active-session registry, config paths)
     # to a stale per-test tmpdir. Force the main-thread ContextVar back
     # to its default.
-    try:
-        from youtab_constants import get_youtab_home_override, set_youtab_home_override
+    from youtab_constants import get_youtab_home_override, set_youtab_home_override
 
-        if get_youtab_home_override() is not None:
-            set_youtab_home_override(None)
-    except Exception:
-        pass
+    if get_youtab_home_override() is not None:
+        set_youtab_home_override(None)
+
+
+@pytest.fixture
+def permission_file(tmp_path):
+    """Model legacy file modes only inside an owner-only directory."""
+    def create(name, content, mode):
+        assert name in {".env", "audit.log"}
+        tmp_path.chmod(0o700)
+        assert tmp_path.stat().st_mode & 0o077 == 0
+        path = tmp_path / name
+        with path.open("x", encoding="utf-8") as stream:
+            stream.write(content)
+            os.fchmod(stream.fileno(), mode)
+        assert path.stat().st_mode & 0o777 == mode
+        return path
+
+    return create
 
 
 @pytest.fixture()

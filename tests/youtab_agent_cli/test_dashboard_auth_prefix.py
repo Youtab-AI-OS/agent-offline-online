@@ -387,7 +387,7 @@ class TestPublicUrlOverride:
         ]
         assert any(
             "YOUTAB_AGENT_DASHBOARD_PUBLIC_URL" in m
-            and "youtab.domain.com" in m
+            and m.partition(" is set to ")[2].partition(" but was ignored")[0] == repr("youtab.domain.com")
             and "scheme" in m
             for m in warnings
         ), f"expected a scheme warning, got: {warnings!r}"

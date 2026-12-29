@@ -442,7 +442,7 @@ def _is_third_party_anthropic_endpoint(base_url: str | None) -> bool:
     if not normalized:
         return False  # No base_url = direct Anthropic API
     normalized = normalized.rstrip("/").lower()
-    if "anthropic.com" in normalized:
+    if base_url_host_matches(normalized, "anthropic.com"):
         return False  # Direct Anthropic API — OAuth applies
     return True  # Any other endpoint is a third-party proxy
 
@@ -567,7 +567,7 @@ def _is_youtab_portal_endpoint(base_url: str | None) -> bool:
     )):
         return True
     try:
-        from youtab_agent_cli.auth import _youtab_inference_env_override
+        from youtab_agent_cli.profile_inference import _youtab_inference_env_override
 
         override = _youtab_inference_env_override()
     except Exception:
@@ -597,7 +597,7 @@ def _requires_bearer_auth(base_url: str | None) -> bool:
     normalized = normalized.rstrip("/").lower()
     return (
         normalized.startswith(("https://api.minimax.io/anthropic", "https://api.minimaxi.com/anthropic"))
-        or "azure.com" in normalized
+        or base_url_host_matches(normalized, "azure.com")
         # Palantir Foundry LLM proxy (<org>.palantirfoundry.com/api/v2/llm/proxy/anthropic)
         # rejects x-api-key with 401 and requires Authorization: Bearer.
         # Hostname match (not substring) so e.g. evil.com/palantirfoundry
@@ -611,7 +611,7 @@ def _base_url_needs_context_1m_beta(base_url: str | None) -> bool:
     normalized = _normalize_base_url_text(base_url).lower()
     if not normalized:
         return False
-    return "azure.com" in normalized
+    return base_url_host_matches(normalized, "azure.com")
 
 
 def _is_minimax_anthropic_endpoint(base_url: str | None) -> bool:
@@ -1515,7 +1515,7 @@ def run_youtab_oauth_login_pure() -> Optional[Dict[str, Any]]:
     print()
 
     try:
-        from youtab_agent_cli.auth import _can_open_graphical_browser as _can_open_gui
+        from youtab_agent_cli._subprocess_compat import _can_open_graphical_browser as _can_open_gui
     except Exception:
         _can_open_gui = lambda: True  # noqa: E731 — degrade to prior behavior
 
@@ -2969,7 +2969,7 @@ def _is_stream_unavailable_error(exc: Exception) -> bool:
     if "stream" in err_lower and "not supported" in err_lower:
         return True
     if "invokemodelwithresponsestream" in err_lower:
-        from agent.bedrock_adapter import is_streaming_access_denied_error
+        from agent.error_classifier import is_streaming_access_denied_error
 
         return is_streaming_access_denied_error(exc)
     return False

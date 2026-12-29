@@ -32,6 +32,6 @@ class TestTuiApprovalEmitRedaction:
         # credential removed, non-command field + command structure preserved
         assert "ghp_01...6789" not in emitted["payload"]["command"]
         assert emitted["payload"]["description"] == "x"
-        assert "github.com" in emitted["payload"]["command"]
+        assert emitted["payload"]["command"].split()[-1] == "https://api.github.com"
 
 

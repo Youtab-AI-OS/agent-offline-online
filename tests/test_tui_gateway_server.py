@@ -14320,7 +14320,7 @@ def test_subscription_upgrade_requires_action_surfaces_recovery(monkeypatch):
     # The RPC succeeds; the CHARGE needs 3DS → status + recovery_url for the portal.
     assert res["ok"] is True
     assert res["status"] == "requires_action"
-    assert res["recovery_url"].startswith("https://portal.example")
+    assert res["recovery_url"] == "https://portal.example/subscription?org_id=o"
     assert res["idempotency_key"]  # minted when the caller omits one
 # ── _get_usage active_subagents (TUI status-bar ⛓ indicator) ──────────────
 # Mirrors the classic CLI status bar: _get_usage embeds a live count of
