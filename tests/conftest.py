@@ -752,13 +752,10 @@ def _reset_tui_gateway_server_state():
     # ``get_youtab_home()`` call (active-session registry, config paths)
     # to a stale per-test tmpdir. Force the main-thread ContextVar back
     # to its default.
-    try:
-        from youtab_constants import get_youtab_home_override, set_youtab_home_override
+    from youtab_constants import get_youtab_home_override, set_youtab_home_override
 
-        if get_youtab_home_override() is not None:
-            set_youtab_home_override(None)
-    except Exception:
-        pass
+    if get_youtab_home_override() is not None:
+        set_youtab_home_override(None)
 
 
 @pytest.fixture
