@@ -442,7 +442,7 @@ class TestBlueBubblesAttachmentDownload:
 
         async def mock_get(*args, **kwargs):
             assert kwargs["follow_redirects"] is False
-            assert args[-1] == "api/v1/attachment/att-guid-123/download"
+            assert str(args[-1]) == "http://localhost:1234/api/v1/attachment/att-guid-123/download"
             assert kwargs["params"] == {"password": adapter.password}
             return MockResponse()
 

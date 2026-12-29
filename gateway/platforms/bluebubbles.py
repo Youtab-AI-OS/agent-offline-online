@@ -290,7 +290,7 @@ class BlueBubblesAdapter(BasePlatformAdapter):
 
         # Tighter keepalive so idle CLOSE_WAIT drains promptly (#18451).
         from gateway.platforms._http_client_limits import platform_httpx_limits
-        self.client = httpx.AsyncClient(base_url=self.server_url, timeout=30.0, limits=platform_httpx_limits())
+        self.client = httpx.AsyncClient(timeout=30.0, limits=platform_httpx_limits())
         try:
             await self._api_get("/api/v1/ping")
             info = await self._api_get("/api/v1/server/info")
@@ -845,9 +845,11 @@ class BlueBubblesAdapter(BasePlatformAdapter):
         if not self.client:
             return None
         try:
-            # Keep the origin on the configured client and the password out of the path.
+            # Supply only a path to the URL builder. The configured authority is immutable.
+            server = httpx.URL(self.server_url)
+            target = server.copy_with(path=f"{server.path.rstrip('/')}/api/v1/attachment/{att_guid}/download")
             resp = await self.client.get(
-                f"api/v1/attachment/{att_guid}/download",
+                target,
                 params={"password": self.password},
                 timeout=60,
                 follow_redirects=False,
