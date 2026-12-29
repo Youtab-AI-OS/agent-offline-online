@@ -1272,7 +1272,7 @@ _AV_SCALES: dict[str, tuple[float, float]] = {
 
 def _import_av():
     # Imported here rather than at the top. pyav IS a dependency now -- pinned as
-    # `av==18.1.0` in the `wakeword-ingest` extra -- so the original reason for
+    # `av==18.1.1` in the `wakeword-ingest` extra -- so the original reason for
     # the lazy import is gone, but a better one replaces it: a WAVE submission
     # needs no decoder, and this module must stay importable on a machine that
     # installed the project without that extra. A hard import would make every

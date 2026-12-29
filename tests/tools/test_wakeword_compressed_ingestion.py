@@ -92,15 +92,8 @@ INSTALL_COMMANDS = (
 #: this guards against is the pin going missing. Written here it also records
 #: which PyAV the level facts in an ingestion report were measured under.
 #:
-#: 18.1.0 rather than the 18.0.0 that produced the two frozen human
-#: derivations, because the two were measured to be the same instrument: same
-#: bundled FFmpeg (libavcodec 62.28.102, libswresample 6.3.102), and identical
-#: peak, RMS, DC offset and noise floor on the same AAC bytes in both the mono
-#: 64 kbps and the stereo 128 kbps case. The only difference between them is the
-#: version string PyAV writes into ``decoded_by``, and 18.1.0 is the version the
-#: governed test environment runs, so the pin is what the measurements are
-#: actually taken under.
-DECODER_PIN = "18.1.0"
+#: The 18.1.1 patch fixes a double free in audio decoding.
+DECODER_PIN = "18.1.1"
 
 #: What a phone writes: AAC-LC in an MP4/M4A container at the capture rate.
 CODEC = "aac"

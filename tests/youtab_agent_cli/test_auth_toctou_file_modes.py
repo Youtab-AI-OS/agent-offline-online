@@ -170,9 +170,10 @@ def test_save_auth_store_uses_os_open_with_0o600_mode(tmp_path, monkeypatch):
     observed_opens: list[tuple[str, int, int]] = []
     real_os_open = os.open
 
-    def spying_os_open(path, flags, mode=0o777, *args, **kwargs):
+    def spying_os_open(path, flags, *args, **kwargs):
+        mode = args[0] if args else kwargs.get("mode", 0o777)
         observed_opens.append((str(path), flags, mode))
-        return real_os_open(path, flags, mode, *args, **kwargs)
+        return real_os_open(path, flags, *args, **kwargs)
 
     with patch.object(os, "open", spying_os_open):
         from youtab_agent_cli import auth as auth_mod

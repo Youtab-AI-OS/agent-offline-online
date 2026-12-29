@@ -28,6 +28,7 @@ guarantee.
 
 from __future__ import annotations
 
+from contextlib import suppress
 import os
 import shutil
 import subprocess
@@ -431,10 +432,8 @@ def bounded_git_probe(argv: Sequence[str], *, timeout: float) -> str:
         # error): terminate the child + descendants and drain bounded. Leaving
         # it running would leak the same suspended-descendant class this guards.
         _kill_git_process_tree(proc)
-        try:
+        with suppress(Exception):
             proc.communicate(timeout=1)
-        except Exception:
-            pass
         return ""
     return stdout.strip() if proc.returncode == 0 else ""
 

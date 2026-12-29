@@ -42,5 +42,5 @@ def test_image_generate_tool_returns_actionable_error_when_no_backend(monkeypatc
     )
 
     assert result["success"] is False
-    assert "https://fal.ai" in result["error"].split()
+    assert result["error"].partition("API key at ")[2].split()[0] == "https://fal.ai"
     assert "FAL_KEY" in result["error"]

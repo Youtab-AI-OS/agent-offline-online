@@ -32,6 +32,7 @@ incident.
 """
 
 import ast
+import importlib.util
 import sys
 from pathlib import Path
 from unittest.mock import MagicMock
@@ -159,8 +160,11 @@ def _ensure_discord_mock() -> None:
     this function (it short-circuits when already present) rather than
     maintaining their own mock setup.
     """
-    if "discord" in sys.modules and hasattr(sys.modules["discord"], "__file__"):
-        return  # Real library is installed — nothing to mock
+    if "discord" not in sys.modules:
+        if importlib.util.find_spec("discord") is not None:
+            return  # Let the real library load, including its Opus codec.
+    elif hasattr(sys.modules["discord"], "__file__"):
+        return
 
     from types import SimpleNamespace
 
