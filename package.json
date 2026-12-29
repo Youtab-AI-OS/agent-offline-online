@@ -52,6 +52,7 @@
     "eslint-plugin-react-hooks": "6.1.1",
     "eslint-plugin-unused-imports": "^4.4.1",
     "globals": "^16.5.0",
+    "node-gyp": "13.2.0",
     "parse5": "8.1.1",
     "postcss-selector-parser": "6.1.6",
     "tar": "8.2.3"
@@ -62,7 +63,7 @@
     "parse5": "8.1.1",
     "minimatch@>=7 <11": "11.0.30",
     "glob@13": "15.0.18",
-    "tar@7": "8.2.3",
+    "node-gyp": "13.2.0",
     "lodash": "4.18.1",
     "yauzl": "^3.3.1",
     "protobufjs": "^8.7.1",
