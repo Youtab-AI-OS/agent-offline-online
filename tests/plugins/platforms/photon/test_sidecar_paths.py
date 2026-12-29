@@ -89,7 +89,18 @@ def test_mirror_refresh_updates_changed_files_and_keeps_node_modules(
 
 
 def test_dir_writable_probe(tmp_path) -> None:
+    existing = tmp_path / ".youtab-agent-runtime-write-probe"
+    existing.write_bytes(b"keep")
     assert sidecar_paths.dir_writable(tmp_path) is True
+    assert existing.read_bytes() == b"keep"
+    if os.name == "nt":
+        # Windows directory chmod does not revoke write access. Exercise a
+        # real failed create and separately verify permission denial.
+        from unittest.mock import patch
+        assert sidecar_paths.dir_writable(existing) is False
+        with patch.object(sidecar_paths.tempfile, "NamedTemporaryFile", side_effect=PermissionError):
+            assert sidecar_paths.dir_writable(tmp_path) is False
+        return
     ro = tmp_path / "ro"
     ro.mkdir()
     ro.chmod(0o555)

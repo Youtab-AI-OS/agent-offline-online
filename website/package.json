@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
+    "postinstall": "node ../plugins/platforms/photon/sidecar/patch-domutils.mjs",
     "docusaurus": "docusaurus",
     "prestart": "node scripts/prebuild.mjs",
     "start": "docusaurus start",
@@ -37,6 +38,10 @@
     "typescript": "^6.0.3"
   },
   "overrides": {
+    "css-select": "6.0.0",
+    "css-what": "8.1.0",
+    "domutils": "4.1.2",
+    "parse5": "8.1.1",
     "image-size": "2.0.4",
     "serialize-javascript": "^7.0.5",
     "tinypool": "2.2.0",
@@ -57,6 +62,6 @@
     ]
   },
   "engines": {
-    "node": ">=20.0"
+    "node": ">=20.19.0"
   }
 }

@@ -43,23 +43,42 @@
     "@eslint/js": "^9.39.4",
     "@typescript-eslint/eslint-plugin": "^8.59.1",
     "@typescript-eslint/parser": "^8.59.1",
+    "css-what": "8.1.0",
     "deepmerge": "file:vendor/deepmerge",
+    "domutils": "4.1.2",
     "eslint": "^9.39.4",
     "eslint-plugin-perfectionist": "^5.9.0",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "6.1.1",
     "eslint-plugin-unused-imports": "^4.4.1",
     "globals": "^16.5.0",
-    "postcss-selector-parser": "6.1.6"
+    "parse5": "8.1.1",
+    "postcss-selector-parser": "6.1.6",
+    "tar": "8.2.3"
   },
   "overrides": {
+    "css-what": "8.1.0",
+    "domutils": "4.1.2",
+    "parse5": "8.1.1",
+    "minimatch@>=7 <11": "11.0.30",
+    "glob@13": "15.0.18",
+    "tar@7": "8.2.3",
     "lodash": "4.18.1",
     "yauzl": "^3.3.1",
     "protobufjs": "^8.7.1",
     "dompurify": "3.5.2",
     "sanitize-html": "2.19.0",
-    "@tailwindcss/typography": { "postcss-selector-parser": "6.1.6" },
-    "app-builder-lib": { "semver": "7.8.6" },
+    "@tailwindcss/typography": {
+      "postcss-selector-parser": "6.1.6"
+    },
+    "app-builder-lib": {
+      "semver": "7.8.6",
+      "tar": "8.2.3",
+      "minimatch": "11.0.30"
+    },
+    "@electron/universal": {
+      "minimatch": "11.0.30"
+    },
     "micromark-extension-math@3.1.0": {
       "katex": "0.18.10"
     }
