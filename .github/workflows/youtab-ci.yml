@@ -225,7 +225,7 @@ jobs:
           $pythonHash = (Get-FileHash -LiteralPath $pythonExe -Algorithm SHA256).Hash
           & ./scripts/test-native-windows.ps1 -Python $pythonExe -PythonSha256 $pythonHash -PrivateQaRoot $qaParent -CargoTargetDir $targetDir -CargoHome $nativeCargoHome -RustupHome $nativeRustupHome
       - name: Install both wake-word backends at the shipped pins
-        run: python -m pip install "numpy==2.4.3" "onnxruntime==1.27.0" "ai-edge-litert==2.1.6" "pytest==9.0.2"
+        run: python -m pip install "numpy==2.4.3" "onnxruntime==1.27.0" "ai-edge-litert==2.1.6" "pytest==9.0.2" "pyyaml==6.0.3"
       - name: Both artifacts load, agree and keep up with the frame rate
         run: python scripts/wakeword/verify_backends.py --report backend-report.json
       # The report is the evidence, and it is printed rather than uploaded:

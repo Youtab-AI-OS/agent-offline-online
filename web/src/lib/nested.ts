@@ -21,16 +21,19 @@ export function setNestedValue(obj: Record<string, unknown>, path: string, value
   const clone = structuredClone(obj);
   let cur: Record<string, unknown> = clone;
   for (let i = 0; i < parts.length - 1; i++) {
-    if (!Object.hasOwn(cur, parts[i]) || cur[parts[i]] == null || typeof cur[parts[i]] !== "object") {
-      Object.defineProperty(cur, parts[i], { value: {}, writable: true, enumerable: true, configurable: true });
+    const key = parts[i];
+    const child = Object.getOwnPropertyDescriptor(cur, key)?.value;
+    if (child !== null && typeof child === "object") {
+      cur = child;
+    } else {
+      const next = {};
+      Object.defineProperty(cur, key, { value: next, writable: true, enumerable: true, configurable: true });
+      cur = next;
     }
-    cur = cur[parts[i]] as Record<string, unknown>;
   }
   const key = parts[parts.length - 1];
-  if (Object.hasOwn(cur, key)) {
-    if (!Reflect.set(cur, key, value)) throw new TypeError("Config field is read-only");
-  } else {
-    Object.defineProperty(cur, key, { value, writable: true, enumerable: true, configurable: true });
-  }
+  Object.defineProperty(cur, key, Object.hasOwn(cur, key)
+    ? { value }
+    : { value, writable: true, enumerable: true, configurable: true });
   return clone;
 }

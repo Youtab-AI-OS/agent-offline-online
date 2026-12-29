@@ -567,7 +567,7 @@ def _is_youtab_portal_endpoint(base_url: str | None) -> bool:
     )):
         return True
     try:
-        from youtab_agent_cli.auth import _youtab_inference_env_override
+        from youtab_agent_cli.profile_inference import _youtab_inference_env_override
 
         override = _youtab_inference_env_override()
     except Exception:
@@ -1515,7 +1515,7 @@ def run_youtab_oauth_login_pure() -> Optional[Dict[str, Any]]:
     print()
 
     try:
-        from youtab_agent_cli.auth import _can_open_graphical_browser as _can_open_gui
+        from youtab_agent_cli._subprocess_compat import _can_open_graphical_browser as _can_open_gui
     except Exception:
         _can_open_gui = lambda: True  # noqa: E731 — degrade to prior behavior
 
@@ -2969,7 +2969,7 @@ def _is_stream_unavailable_error(exc: Exception) -> bool:
     if "stream" in err_lower and "not supported" in err_lower:
         return True
     if "invokemodelwithresponsestream" in err_lower:
-        from agent.bedrock_adapter import is_streaming_access_denied_error
+        from agent.error_classifier import is_streaming_access_denied_error
 
         return is_streaming_access_denied_error(exc)
     return False
