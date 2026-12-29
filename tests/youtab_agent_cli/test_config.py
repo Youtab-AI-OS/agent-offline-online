@@ -276,7 +276,7 @@ class TestSaveEnvValueSecure:
 
 
 
-    def test_save_env_value_preserves_existing_file_mode_on_posix(self, tmp_path):
+    def test_save_env_value_preserves_existing_file_mode_on_posix(self, tmp_path, permission_file):
         """Regression for #31518: pre-existing .env mode (e.g. 0640 for a
         Docker bind-mount that the operator chose) survives subsequent
         writes. Previously _secure_file ran unconditionally after the
@@ -285,9 +285,7 @@ class TestSaveEnvValueSecure:
         if os.name == "nt":
             return
 
-        env_path = tmp_path / ".env"
-        env_path.write_text("EXISTING=value\n", encoding="utf-8")
-        os.chmod(env_path, 0o640)
+        env_path = permission_file(".env", "EXISTING=value\n", 0o640)
 
         with patch.dict(os.environ, {"YOUTAB_AGENT_HOME": str(tmp_path)}):
             save_env_value("TENOR_API_KEY", "sk-test-secret")
@@ -359,7 +357,7 @@ class TestRemoveEnvValue:
             remove_env_value("ORPHAN_KEY")
             assert "ORPHAN_KEY" not in os.environ
 
-    def test_remove_env_value_preserves_existing_file_mode_on_posix(self, tmp_path):
+    def test_remove_env_value_preserves_existing_file_mode_on_posix(self, tmp_path, permission_file):
         """Regression: pre-existing .env mode (e.g. 0640 for a Docker
         bind-mount the operator chose) survives a remove just as it does a
         save. Previously _secure_file ran unconditionally after the
@@ -369,9 +367,7 @@ class TestRemoveEnvValue:
         if os.name == "nt":
             return
 
-        env_path = tmp_path / ".env"
-        env_path.write_text("KEEP=value\nDROP=gone\n", encoding="utf-8")
-        os.chmod(env_path, 0o640)
+        env_path = permission_file(".env", "KEEP=value\nDROP=gone\n", 0o640)
 
         with patch.dict(os.environ, {"YOUTAB_AGENT_HOME": str(tmp_path), "DROP": "gone"}):
             removed = remove_env_value("DROP")

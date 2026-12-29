@@ -761,6 +761,23 @@ def _reset_tui_gateway_server_state():
         pass
 
 
+@pytest.fixture
+def permission_file(tmp_path):
+    """Model legacy file modes only inside an owner-only directory."""
+    def create(name, content, mode):
+        assert name in {".env", "audit.log"}
+        tmp_path.chmod(0o700)
+        assert tmp_path.stat().st_mode & 0o077 == 0
+        path = tmp_path / name
+        with path.open("x", encoding="utf-8") as stream:
+            stream.write(content)
+            os.fchmod(stream.fileno(), mode)
+        assert path.stat().st_mode & 0o777 == mode
+        return path
+
+    return create
+
+
 @pytest.fixture()
 def tmp_dir(tmp_path):
     """Provide a temporary directory that is cleaned up automatically."""

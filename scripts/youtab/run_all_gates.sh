@@ -155,6 +155,7 @@ scripts/run_tests.sh \
   tests/youtab_runtime \
   tests/youtab_agent_cli \
   tests/tools \
+  tests/test_iron_proxy.py \
   tests/test_atomic_replace_symlinks.py \
   tests/test_youtab_logging.py \
   --file-retries 0 \
